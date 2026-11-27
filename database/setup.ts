@@ -26,9 +26,13 @@ export async function seed(pool: Pool) {
   return result.rowCount;
 }
 
-if (process.argv[2] === 'migrate' || process.argv[2] === 'seed') {
+if (import.meta.main) {
+  const action = process.argv[2];
+  if (action !== 'migrate' && action !== 'seed') {
+    throw new Error('Choose migrate or seed');
+  }
   const config = readConfig();
-  if (process.argv[2] === 'seed' && config.NODE_ENV === 'production') {
+  if (action === 'seed' && config.NODE_ENV === 'production') {
     throw new Error('Seeding is available in development and test');
   }
   const pool = new Pool({
@@ -36,7 +40,7 @@ if (process.argv[2] === 'migrate' || process.argv[2] === 'seed') {
     connectionTimeoutMillis: 2000,
   });
   try {
-    if (process.argv[2] === 'migrate') {
+    if (action === 'migrate') {
       await migrate(pool);
       console.log('Applied product schema');
     } else {

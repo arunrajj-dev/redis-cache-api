@@ -399,9 +399,12 @@ describe('product catalog and Redis', () => {
 
   it('propagates database failures without negative caching or sensitive disclosure', async () => {
     const { http, repository, metrics } = start();
-    vi.spyOn(repository, 'find').mockRejectedValueOnce(
-      new Error('postgres://user:secret@host/db'),
-    );
+    vi.spyOn(repository, 'find').mockImplementationOnce(async () => {
+      await database.pool.query('SELECT $1::integer', [
+        'postgres://fixture:simulated-secret@localhost/catalog',
+      ]);
+      return null;
+    });
     await http.get(url(missing)).expect(500, { error: 'internal_error' });
     await http.get(url(missing)).expect(404);
     expect(metrics.negativeHits).toBe(0);
