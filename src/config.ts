@@ -12,9 +12,7 @@ const connection = (protocols: string[]) =>
 
 export const configSchema = z
   .object({
-    DATABASE_URL: connection(['postgres:', 'postgresql:']).default(
-      'postgres://catalog:catalog@127.0.0.1:25432/catalog',
-    ),
+    DATABASE_URL: connection(['postgres:', 'postgresql:']).optional(),
     REDIS_URL: connection(['redis:', 'rediss:']).default(
       'redis://127.0.0.1:6379',
     ),
@@ -36,9 +34,14 @@ export const configSchema = z
     DEMO_DELAY_MS: integer(0, 5000, 100),
   })
   .refine(
-    (env) => env.NODE_ENV !== 'production' || !!process.env.DATABASE_URL,
+    (env) => env.NODE_ENV !== 'production' || !!env.DATABASE_URL,
     'Set DATABASE_URL for production',
-  );
+  )
+  .transform((env) => ({
+    ...env,
+    DATABASE_URL:
+      env.DATABASE_URL ?? 'postgres://catalog:catalog@127.0.0.1:25432/catalog',
+  }));
 
 export type Config = z.infer<typeof configSchema>;
 export const readConfig = () => configSchema.parse(process.env);
