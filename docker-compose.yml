@@ -35,7 +35,7 @@ services:
         '--maxmemory',
         '8mb',
         '--maxmemory-policy',
-        'allkeys-lfu',
+        '${EVICTION_POLICY:-allkeys-lfu}',
       ]
     ports:
       - '127.0.0.1:6380:6379'
